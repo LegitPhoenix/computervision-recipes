@@ -31,19 +31,16 @@ def get_ips(rg_name, vmss_name):
         vmss_name (str): VMSS name
     """
 
-    script = "az vmss list-instance-public-ips --resource-group {rg} --name {vmss} | grep ipAddress".format(
-        rg=rg_name,
-        vmss=vmss_name
-    )
-    run_script(script)
+    cmd = ["az", "vmss", "list-instance-public-ips", "--resource-group", rg_name, "--name", vmss_name, "--query", "[].ipAddress", "-o", "tsv"]
+    run_command(cmd)
 
 
-def run_script(script):
+def run_command(cmd):
     results = subprocess.run(
-        script,
+        cmd,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        shell=True,
+        shell=False,
     )
     if results.stderr is not None and len(results.stderr) > 0:
         raise RuntimeError(results.stderr.decode("utf-8"))
