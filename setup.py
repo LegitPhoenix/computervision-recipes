@@ -3,11 +3,18 @@
 
 from setuptools import setup
 from os import path
+import re
 
 
 UTILS_CV = "utils_cv"  # Utility folder name
 README = path.join(UTILS_CV, "README.md")
-exec(open(path.join(UTILS_CV, "__init__.py")).read())
+with open(path.join(UTILS_CV, "__init__.py"), "r", encoding="utf-8") as f:
+    version_file = f.read()
+version_match = re.search(r"^__version__\s*=\s*['\"]([^'\"]*)['\"]", version_file, re.M)
+if version_match:
+    __version__ = version_match.group(1)
+else:
+    raise RuntimeError("Unable to find version string in __init__.py")
 
 with open(README, encoding="utf-8") as f:
     long_description = f.read()
