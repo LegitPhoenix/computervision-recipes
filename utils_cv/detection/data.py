@@ -294,13 +294,15 @@ def extract_masks_from_labelbox_json(
         # read mask images
         mask_urls = [obj["instanceURI"] for obj in anno["Label"]["objects"]]
         labels = [obj["value"] for obj in anno["Label"]["objects"]]
-        binary_masks = np.array(
-            [
-                np.array(Image.open(urllib.request.urlopen(url)))[..., 0]
-                == 255
-                for url in mask_urls
-            ]
-        )
+        validated_masks = []
+        for url in mask_urls:
+            from urllib.parse import urlparse
+            parsed = urlparse(url)
+            if parsed.scheme not in ('http', 'https'):
+                raise ValueError(f"Invalid URL scheme '{parsed.scheme}' in mask URL. Only http and https are allowed.")
+            mask_data = np.array(Image.open(urllib.request.urlopen(url)))[..., 0] == 255
+            validated_masks.append(mask_data)
+        binary_masks = np.array(validated_masks)
 
         # rearrange masks with regard to annotation
         tree = ET.parse(dst_anno_path)
