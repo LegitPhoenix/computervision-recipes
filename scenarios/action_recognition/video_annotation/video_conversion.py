@@ -22,12 +22,21 @@ def main(video_dir, output_dir):
 
         # get all the files in the directory
         for video_file in os.listdir(video_dir):
+            video_file = os.path.basename(video_file)
             if video_file[-3:] == "asf":
                 video_path = os.path.join(video_dir, video_file)
+                video_path_abs = os.path.abspath(video_path)
+                video_dir_abs = os.path.abspath(video_dir)
+                if not video_path_abs.startswith(video_dir_abs + os.sep) and video_path_abs != video_dir_abs:
+                    continue  # Skip files that would escape the input directory
                 output_file_name = video_file[:-4] + ".{}".format(
                     output_format
                 )
                 output_path = os.path.join(output_sub_dir, output_file_name)
+                output_path_abs = os.path.abspath(output_path)
+                output_sub_dir_abs = os.path.abspath(output_sub_dir)
+                if not output_path_abs.startswith(output_sub_dir_abs + os.sep) and output_path_abs != output_sub_dir_abs:
+                    continue  # Skip outputs that would escape the output directory
                 video_format_conversion(
                     video_path, output_path, h264_format=True
                 )
